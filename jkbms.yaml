@@ -35,7 +35,7 @@ api:
 
 external_components:
   # Đã sửa thành tag ổn định để không lỗi C++
-  - source: github://syssi/esphome-jk-bms@v3.0.0
+  - source: github://syssi/esphome-jk-bms@main
     refresh: 0s
 
 uart:
