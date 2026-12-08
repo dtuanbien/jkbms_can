@@ -158,6 +158,7 @@ number:
 canbus:
   - platform: esp32_can
     id: can_bus
+    can_id: 1
     tx_pin: ${can_tx_pin}
     rx_pin: ${can_rx_pin}
     bit_rate: 500kbps
