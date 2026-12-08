@@ -23,7 +23,7 @@ logger:
 
 wifi:
   ssid: "TUAN BIEN"
-  password: "76767676"
+  password: "7676767676"
   ap:
     ssid: "Senergy-GW-Fallback"
     password: "12345678"
