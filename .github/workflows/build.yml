@@ -16,8 +16,7 @@ jobs:
         uses: esphome/build-action@main
         id: esphome-build
         with:
-          # LƯU Ý: Điền đúng tên file yaml của bạn (ví dụ: jkbms.yaml)
-          yaml-yaml: jkbms.yaml
+          yaml-file: jkbms.yaml
 
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
