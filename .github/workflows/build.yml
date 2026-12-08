@@ -1,1 +1,26 @@
+name: Build ESPHome Firmware
 
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  esphome-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Firmware
+        uses: esphome/build-action@v3
+        id: esphome-build
+        with:
+          # LƯU Ý: Điền đúng tên file yaml của bạn (ví dụ: jkbms.yaml)
+          yaml-file: jkbms.yaml
+
+      - name: Upload Firmware Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-bin
+          path: ${{ steps.esphome-build.outputs.name }}/*.bin
