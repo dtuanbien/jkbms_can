@@ -21,25 +21,21 @@ logger:
   level: INFO
   baud_rate: 0
 
-# WiFi nội bộ - ưu tiên kết nối nhà bạn
 wifi:
-  ssid: "TUAN BIEN"
-  passwor"76767676"
-  # Fallback AP nếu WiFi nhà không kết nối được
+  ssid: "TEN_WIFI_NHA_BAN"
+  password: "MAT_KHAU_WIFI"
   ap:
     ssid: "Senergy-GW-Fallback"
     password: "12345678"
 
 captive_portal:
 
-# OTA cập nhật từ xa
+# Đã bỏ mật khẩu OTA theo yêu cầu
 ota:
   - platform: esphome
-    password "123456"
 
+# Đã bỏ API Key theo yêu cầu
 api:
-  encryption:
-    key: "TAO_KEY_BANG_ESPHOME"
 
 # ------------------------------------------------------------------
 # JK-BMS
@@ -111,7 +107,6 @@ modbus_controller:
     update_interval: 10s
 
 sensor:
-  # Công suất PV
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Công suất PV"
@@ -123,7 +118,6 @@ sensor:
       - multiply: 0.1
     unit_of_measurement: "W"
 
-  # Tổng sản lượng PV
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Tổng sản lượng PV"
@@ -133,7 +127,6 @@ sensor:
     accuracy_decimals: 1
     unit_of_measurement: "kWh"
 
-  # Công suất lưới
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Công suất lưới"
@@ -145,7 +138,6 @@ sensor:
       - multiply: 0.1
     unit_of_measurement: "W"
 
-  # SOC pin (từ inverter)
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - SOC Pin"
@@ -154,7 +146,6 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "%"
 
-  # Công suất pin
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Công suất Pin"
@@ -166,7 +157,6 @@ sensor:
       - multiply: 0.1
     unit_of_measurement: "W"
 
-  # Tổng điện lượng xả
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Tổng điện lượng xả"
@@ -178,14 +168,6 @@ sensor:
       - multiply: 0.01
     unit_of_measurement: "kWh"
 
-# ------------------------------------------------------------------
-# Điều khiển từ xa chế độ pin Senergy (dựa trên thanh ghi evcc)
-# ------------------------------------------------------------------
-# Thanh ghi 0x2100: chế độ làm việc Hybrid
-# Giá trị thử nghiệm (cần xác nhận với thiết bị thực tế):
-#   0 = tự dùng (mặc định)
-#   2 = dừng xả pin (theo evcc)
-#   Các giá trị khác có thể là: 1=sạc, 3=xả cưỡng bức, v.v.
 number:
   - platform: modbus_controller
     modbus_controller_id: senergy
@@ -199,7 +181,6 @@ number:
     mode: box
     icon: mdi:battery-sync
 
-# Công tắc bật/tắt điều khiển theo thời gian (0x214C)
 switch:
   - platform: modbus_controller
     modbus_controller_id: senergy
@@ -245,9 +226,6 @@ interval:
             id(can_bus).send_data(0x356, false, d356, 8);
           }
 
-# ------------------------------------------------------------------
-# Web Server
-# ------------------------------------------------------------------
 web_server:
   port: 80
   version: 2
