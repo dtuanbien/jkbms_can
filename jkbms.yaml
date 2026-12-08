@@ -22,24 +22,19 @@ logger:
   baud_rate: 0
 
 wifi:
-  ssid: "TEN_WIFI_NHA_BAN"
-  password: "MAT_KHAU_WIFI"
+  ssid: "TUAN BIEN"
+  password: "76767676"
   ap:
     ssid: "Senergy-GW-Fallback"
     password: "12345678"
 
 captive_portal:
 
-# Đã bỏ mật khẩu OTA theo yêu cầu
 ota:
   - platform: esphome
 
-# Đã bỏ API Key theo yêu cầu
 api:
 
-# ------------------------------------------------------------------
-# JK-BMS
-# ------------------------------------------------------------------
 external_components:
   - source: github://syssi/esphome-jk-bms@main
     refresh: 0s
@@ -83,9 +78,6 @@ switch:
     discharging:
       name: "JK - Cho phép xả"
 
-# ------------------------------------------------------------------
-# RS485 đọc Senergy
-# ------------------------------------------------------------------
 uart:
   - id: uart_rs485
     baud_rate: 9600
@@ -157,17 +149,6 @@ sensor:
       - multiply: 0.1
     unit_of_measurement: "W"
 
-  - platform: modbus_controller
-    modbus_controller_id: senergy
-    name: "Senergy - Tổng điện lượng xả"
-    register_type: holding
-    address: 0x2011
-    value_type: U_DWORD
-    accuracy_decimals: 2
-    filters:
-      - multiply: 0.01
-    unit_of_measurement: "kWh"
-
 number:
   - platform: modbus_controller
     modbus_controller_id: senergy
@@ -181,17 +162,6 @@ number:
     mode: box
     icon: mdi:battery-sync
 
-switch:
-  - platform: modbus_controller
-    modbus_controller_id: senergy
-    name: "Senergy - Điều khiển theo thời gian"
-    address: 0x214C
-    register_type: holding
-    bitmask: 1
-
-# ------------------------------------------------------------------
-# CAN gửi Pylontech đến Senergy
-# ------------------------------------------------------------------
 canbus:
   - platform: esp32_can
     id: can_bus
