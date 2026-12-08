@@ -1,1 +1,255 @@
-# jkbms_can
+
+substitutions:
+  name: "senergy-bms-gw"
+  jk_rx_pin: GPIO16
+  jk_tx_pin: GPIO17
+  can_tx_pin: GPIO21
+  can_rx_pin: GPIO22
+  rs485_tx_pin: GPIO27
+  rs485_rx_pin: GPIO26
+
+esphome:
+  name: ${name}
+  framework:
+    type: esp-idf
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  baud_rate: 0
+
+# WiFi nội bộ - ưu tiên kết nối nhà bạn
+wifi:
+  ssid: "TUAN BIEN"
+  passwor"76767676"
+  # Fallback AP nếu WiFi nhà không kết nối được
+  ap:
+    ssid: "Senergy-GW-Fallback"
+    password: "12345678"
+
+captive_portal:
+
+# OTA cập nhật từ xa
+ota:
+  - platform: esphome
+    passwordMAT123456"
+
+api:
+  encryption:
+    key: "TAO_KEY_BANG_ESPHOME"
+
+# ------------------------------------------------------------------
+# JK-BMS
+# ------------------------------------------------------------------
+external_components:
+  - source: github://syssi/esphome-jk-bms@main
+    refresh: 0s
+
+uart:
+  - id: uart_jk
+    baud_rate: 115200
+    rx_pin: ${jk_rx_pin}
+    tx_pin: ${jk_tx_pin}
+    rx_buffer_size: 384
+
+jk_modbus:
+  - id: modbus_jk
+    uart_id: uart_jk
+    rx_timeout: 50ms
+
+jk_bms:
+  - id: bms0
+    jk_modbus_id: modbus_jk
+    update_interval: 5s
+
+sensor:
+  - platform: jk_bms
+    jk_bms_id: bms0
+    total_voltage:
+      name: "Pin JK - Điện áp"
+    current:
+      name: "Pin JK - Dòng điện"
+    power:
+      name: "Pin JK - Công suất"
+    state_of_charge:
+      name: "Pin JK - SOC"
+    temperature_sensor_1:
+      name: "Pin JK - Nhiệt độ"
+
+switch:
+  - platform: jk_bms
+    jk_bms_id: bms0
+    charging:
+      name: "JK - Cho phép sạc"
+    discharging:
+      name: "JK - Cho phép xả"
+
+# ------------------------------------------------------------------
+# RS485 đọc Senergy
+# ------------------------------------------------------------------
+uart:
+  - id: uart_rs485
+    baud_rate: 9600
+    tx_pin: ${rs485_tx_pin}
+    rx_pin: ${rs485_rx_pin}
+    parity: NONE
+    stop_bits: 1
+    data_bits: 8
+
+modbus:
+  - id: modbus_senergy
+    uart_id: uart_rs485
+    send_wait_time: 200ms
+
+modbus_controller:
+  - id: senergy
+    address: 0x01
+    modbus_id: modbus_senergy
+    update_interval: 10s
+
+sensor:
+  # Công suất PV
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Công suất PV"
+    register_type: holding
+    address: 0x1048
+    value_type: U_DWORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    unit_of_measurement: "W"
+
+  # Tổng sản lượng PV
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Tổng sản lượng PV"
+    register_type: holding
+    address: 0x1021
+    value_type: U_DWORD
+    accuracy_decimals: 1
+    unit_of_measurement: "kWh"
+
+  # Công suất lưới
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Công suất lưới"
+    register_type: holding
+    address: 0x1300
+    value_type: S_DWORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    unit_of_measurement: "W"
+
+  # SOC pin (từ inverter)
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - SOC Pin"
+    register_type: holding
+    address: 0x2000
+    value_type: U_WORD
+    unit_of_measurement: "%"
+
+  # Công suất pin
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Công suất Pin"
+    register_type: holding
+    address: 0x2009
+    value_type: S_DWORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    unit_of_measurement: "W"
+
+  # Tổng điện lượng xả
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Tổng điện lượng xả"
+    register_type: holding
+    address: 0x2011
+    value_type: U_DWORD
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+    unit_of_measurement: "kWh"
+
+# ------------------------------------------------------------------
+# Điều khiển từ xa chế độ pin Senergy (dựa trên thanh ghi evcc)
+# ------------------------------------------------------------------
+# Thanh ghi 0x2100: chế độ làm việc Hybrid
+# Giá trị thử nghiệm (cần xác nhận với thiết bị thực tế):
+#   0 = tự dùng (mặc định)
+#   2 = dừng xả pin (theo evcc)
+#   Các giá trị khác có thể là: 1=sạc, 3=xả cưỡng bức, v.v.
+number:
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Chế độ Pin"
+    address: 0x2100
+    register_type: holding
+    value_type: U_WORD
+    min_value: 0
+    max_value: 10
+    step: 1
+    mode: box
+    icon: mdi:battery-sync
+
+# Công tắc bật/tắt điều khiển theo thời gian (0x214C)
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: senergy
+    name: "Senergy - Điều khiển theo thời gian"
+    address: 0x214C
+    register_type: holding
+    bitmask: 1
+
+# ------------------------------------------------------------------
+# CAN gửi Pylontech đến Senergy
+# ------------------------------------------------------------------
+canbus:
+  - platform: esp32_can
+    id: can_bus
+    tx_pin: ${can_tx_pin}
+    rx_pin: ${can_rx_pin}
+    bit_rate: 500kbps
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(bms0).is_online()) {
+            float soc = id(bms0).state_of_charge_state;
+            float voltage = id(bms0).total_voltage_state;
+            float current = id(bms0).current_state;
+
+            uint8_t d355[8] = {0};
+            uint16_t s = (uint16_t)soc;
+            d355[0] = s & 0xFF;
+            d355[1] = (s >> 8) & 0xFF;
+            d355[2] = 100;
+            id(can_bus).send_data(0x355, false, d355, 8);
+
+            uint8_t d356[8] = {0};
+            uint16_t v = (uint16_t)(voltage * 100);
+            int16_t i = (int16_t)(current * 10);
+            d356[0] = v & 0xFF;
+            d356[1] = (v >> 8) & 0xFF;
+            d356[2] = i & 0xFF;
+            d356[3] = (i >> 8) & 0xFF;
+            d356[4] = 25;
+            id(can_bus).send_data(0x356, false, d356, 8);
+          }
+
+# ------------------------------------------------------------------
+# Web Server
+# ------------------------------------------------------------------
+web_server:
+  port: 80
+  version: 2
+  include_internal: true
