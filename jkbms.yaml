@@ -1,11 +1,11 @@
 substitutions:
   name: "senergy-bms-gw"
-  jk_rx_pin: GPIO25
-  jk_tx_pin: GPIO26
+  jk_rx_pin: GPIO16
+  jk_tx_pin: GPIO17
   can_tx_pin: GPIO21
   can_rx_pin: GPIO22
-  rs485_tx_pin: GPIO32
-  rs485_rx_pin: GPIO33
+  rs485_tx_pin: GPIO27
+  rs485_rx_pin: GPIO26
 
 esphome:
   name: ${name}
