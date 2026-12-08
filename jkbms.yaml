@@ -1,12 +1,9 @@
 substitutions:
   name: "senergy-bms-gw"
-  # JK-BMS: RX=25, TX=26
   jk_rx_pin: GPIO25
   jk_tx_pin: GPIO26
-  # CAN: TX=21, RX=22
   can_tx_pin: GPIO21
   can_rx_pin: GPIO22
-  # RS485: TX=32, RX=33
   rs485_tx_pin: GPIO32
   rs485_rx_pin: GPIO33
 
