@@ -1,4 +1,3 @@
-
 substitutions:
   name: "senergy-bms-gw"
   jk_rx_pin: GPIO16
