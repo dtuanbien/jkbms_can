@@ -1,9 +1,12 @@
 substitutions:
   name: "senergy-bms-gw"
+  # Chân JK-BMS (Dời sang 16/17 để không trùng với RS485)
   jk_rx_pin: GPIO16
   jk_tx_pin: GPIO17
+  # Chân CAN Senergy (Theo yêu cầu)
   can_tx_pin: GPIO21
   can_rx_pin: GPIO22
+  # Chân RS485 Senergy (Theo yêu cầu: 27/26)
   rs485_tx_pin: GPIO27
   rs485_rx_pin: GPIO26
 
@@ -23,7 +26,7 @@ logger:
 
 wifi:
   ssid: "TUAN BIEN"
-  password: "7676767676"
+  password: "76767676"
   ap:
     ssid: "Senergy-GW-Fallback"
     password: "12345678"
@@ -39,12 +42,20 @@ external_components:
   - source: github://syssi/esphome-jk-bms@main
     refresh: 0s
 
+# GỘP CHUNG KHỐI UART
 uart:
   - id: uart_jk
     baud_rate: 115200
     rx_pin: ${jk_rx_pin}
     tx_pin: ${jk_tx_pin}
     rx_buffer_size: 384
+  - id: uart_rs485
+    baud_rate: 9600
+    tx_pin: ${rs485_tx_pin}
+    rx_pin: ${rs485_rx_pin}
+    parity: NONE
+    stop_bits: 1
+    data_bits: 8
 
 jk_modbus:
   - id: modbus_jk
@@ -56,6 +67,18 @@ jk_bms:
     jk_modbus_id: modbus_jk
     update_interval: 5s
 
+modbus:
+  - id: modbus_senergy
+    uart_id: uart_rs485
+    send_wait_time: 200ms
+
+modbus_controller:
+  - id: senergy
+    address: 0x01
+    modbus_id: modbus_senergy
+    update_interval: 10s
+
+# GỘP CHUNG KHỐI SENSOR
 sensor:
   - platform: jk_bms
     jk_bms_id: bms0
@@ -70,35 +93,6 @@ sensor:
     temperature_sensor_1:
       name: "Pin JK - Nhiệt độ"
 
-switch:
-  - platform: jk_bms
-    jk_bms_id: bms0
-    charging:
-      name: "JK - Cho phép sạc"
-    discharging:
-      name: "JK - Cho phép xả"
-
-uart:
-  - id: uart_rs485
-    baud_rate: 9600
-    tx_pin: ${rs485_tx_pin}
-    rx_pin: ${rs485_rx_pin}
-    parity: NONE
-    stop_bits: 1
-    data_bits: 8
-
-modbus:
-  - id: modbus_senergy
-    uart_id: uart_rs485
-    send_wait_time: 200ms
-
-modbus_controller:
-  - id: senergy
-    address: 0x01
-    modbus_id: modbus_senergy
-    update_interval: 10s
-
-sensor:
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Công suất PV"
@@ -148,6 +142,14 @@ sensor:
     filters:
       - multiply: 0.1
     unit_of_measurement: "W"
+
+switch:
+  - platform: jk_bms
+    jk_bms_id: bms0
+    charging:
+      name: "JK - Cho phép sạc"
+    discharging:
+      name: "JK - Cho phép xả"
 
 number:
   - platform: modbus_controller
