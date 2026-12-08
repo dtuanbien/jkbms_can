@@ -35,7 +35,7 @@ captive_portal:
 # OTA cập nhật từ xa
 ota:
   - platform: esphome
-    passwordMAT123456"
+    password "123456"
 
 api:
   encryption:
