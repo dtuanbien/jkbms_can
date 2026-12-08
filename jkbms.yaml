@@ -1,16 +1,14 @@
 substitutions:
   name: "senergy-bms-gw"
-  jk_rx_pin: GPIO16
-  jk_tx_pin: GPIO17
+  jk_rx_pin: GPIO25
+  jk_tx_pin: GPIO26
   can_tx_pin: GPIO21
   can_rx_pin: GPIO22
-  rs485_tx_pin: GPIO27
-  rs485_rx_pin: GPIO26
+  rs485_tx_pin: GPIO32
+  rs485_rx_pin: GPIO33
 
 esphome:
   name: ${name}
-  framework:
-    type: esp-idf
 
 esp32:
   board: esp32dev
@@ -34,7 +32,6 @@ ota:
 api:
 
 external_components:
-  # Đã sửa thành tag ổn định để không lỗi C++
   - source: github://syssi/esphome-jk-bms@main
     refresh: 0s
 
