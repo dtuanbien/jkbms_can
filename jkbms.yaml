@@ -1,14 +1,14 @@
 substitutions:
   name: "senergy-bms-gw"
-  # Chân JK-BMS (Dời sang 16/17 để không trùng với RS485)
-  jk_rx_pin: GPIO16
-  jk_tx_pin: GPIO17
-  # Chân CAN Senergy (Theo yêu cầu)
+  # JK-BMS: RX=25, TX=26
+  jk_rx_pin: GPIO25
+  jk_tx_pin: GPIO26
+  # CAN: TX=21, RX=22
   can_tx_pin: GPIO21
   can_rx_pin: GPIO22
-  # Chân RS485 Senergy (Theo yêu cầu: 27/26)
-  rs485_tx_pin: GPIO27
-  rs485_rx_pin: GPIO26
+  # RS485: TX=32, RX=33
+  rs485_tx_pin: GPIO32
+  rs485_rx_pin: GPIO33
 
 esphome:
   name: ${name}
@@ -32,17 +32,14 @@ wifi:
     password: "12345678"
 
 captive_portal:
-
 ota:
   - platform: esphome
-
 api:
 
 external_components:
   - source: github://syssi/esphome-jk-bms@main
     refresh: 0s
 
-# GỘP CHUNG KHỐI UART
 uart:
   - id: uart_jk
     baud_rate: 115200
@@ -78,7 +75,6 @@ modbus_controller:
     modbus_id: modbus_senergy
     update_interval: 10s
 
-# GỘP CHUNG KHỐI SENSOR
 sensor:
   - platform: jk_bms
     jk_bms_id: bms0
