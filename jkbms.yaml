@@ -27,8 +27,11 @@ wifi:
     password: "12345678"
 
 captive_portal:
+
+# Đã thêm lại OTA để sau này nạp qua WiFi cho khỏe
 ota:
   - platform: esphome
+
 api:
 
 external_components:
