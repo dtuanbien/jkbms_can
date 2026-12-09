@@ -18,6 +18,7 @@ jobs:
         with:
           yaml-file: jkbms.yaml
           version: 2026.5.0
+          
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
         with:
