@@ -168,9 +168,9 @@ interval:
     then:
       - lambda: |-
           if (id(bms0).is_online()) {
-            float soc = id(bms0).state_of_charge_state;
-            float voltage = id(bms0).total_voltage_state;
-            float current = id(bms0).current_state;
+            float soc = id(bms0).get_state_of_charge();
+            float voltage = id(bms0).get_total_voltage();
+            float current = id(bms0).get_current();
 
             std::vector<uint8_t> d355(8, 0);
             uint16_t s = (uint16_t)soc;
