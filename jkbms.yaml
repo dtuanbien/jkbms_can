@@ -71,6 +71,7 @@ modbus_controller:
     update_interval: 10s
 
 sensor:
+  # Cảm biến JK-BMS
   - platform: jk_bms
     jk_bms_id: bms0
     total_voltage:
@@ -88,6 +89,7 @@ sensor:
     temperature_sensor_1:
       name: "Pin JK - Nhiệt độ"
 
+  # Cảm biến Senergy qua RS485 (Modbus)
   - platform: modbus_controller
     modbus_controller_id: senergy
     name: "Senergy - Công suất PV"
@@ -171,7 +173,7 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          // Đã bỏ hoàn toàn hàm is_online() để tránh lỗi thư viện
+          // Gửi dữ liệu CAN mô phỏng Pylontech
           float soc = id(pin_jk_soc).state;
           float voltage = id(pin_jk_dien_ap).state;
           float current = id(pin_jk_dong_dien).state;
