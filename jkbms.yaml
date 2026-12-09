@@ -75,12 +75,16 @@ sensor:
     jk_bms_id: bms0
     total_voltage:
       name: "Pin JK - Điện áp"
+      id: pin_jk_dien_ap
     current:
       name: "Pin JK - Dòng điện"
+      id: pin_jk_dong_dien
     power:
       name: "Pin JK - Công suất"
+      id: pin_jk_cong_suat
     state_of_charge:
       name: "Pin JK - SOC"
+      id: pin_jk_soc
     temperature_sensor_1:
       name: "Pin JK - Nhiệt độ"
 
@@ -168,9 +172,9 @@ interval:
     then:
       - lambda: |-
           if (id(bms0).is_online()) {
-            float soc = id(bms0).get_state_of_charge();
-            float voltage = id(bms0).get_total_voltage();
-            float current = id(bms0).get_current();
+            float soc = id(pin_jk_soc).state;
+            float voltage = id(pin_jk_dien_ap).state;
+            float current = id(pin_jk_dong_dien).state;
 
             std::vector<uint8_t> d355(8, 0);
             uint16_t s = (uint16_t)soc;
