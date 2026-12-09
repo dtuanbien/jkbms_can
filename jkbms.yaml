@@ -177,7 +177,7 @@ interval:
             d355[0] = s & 0xFF;
             d355[1] = (s >> 8) & 0xFF;
             d355[2] = 100;
-            id(can_bus).send_data(0x355, false, d355, 8);
+            id(can_bus).send_data(0x355, false, d355);
 
             uint8_t d356[8] = {0};
             uint16_t v = (uint16_t)(voltage * 100);
@@ -187,7 +187,7 @@ interval:
             d356[2] = i & 0xFF;
             d356[3] = (i >> 8) & 0xFF;
             d356[4] = 25;
-            id(can_bus).send_data(0x356, false, d356, 8);
+            id(can_bus).send_data(0x356, false, d356);
           }
 
 web_server:
