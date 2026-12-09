@@ -171,28 +171,27 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          if (id(bms0).is_online()) {
-            float soc = id(pin_jk_soc).state;
-            float voltage = id(pin_jk_dien_ap).state;
-            float current = id(pin_jk_dong_dien).state;
+          // Đã bỏ hoàn toàn hàm is_online() để tránh lỗi thư viện
+          float soc = id(pin_jk_soc).state;
+          float voltage = id(pin_jk_dien_ap).state;
+          float current = id(pin_jk_dong_dien).state;
 
-            std::vector<uint8_t> d355(8, 0);
-            uint16_t s = (uint16_t)soc;
-            d355[0] = s & 0xFF;
-            d355[1] = (s >> 8) & 0xFF;
-            d355[2] = 100;
-            id(can_bus).send_data(0x355, false, d355);
+          std::vector<uint8_t> d355(8, 0);
+          uint16_t s = (uint16_t)soc;
+          d355[0] = s & 0xFF;
+          d355[1] = (s >> 8) & 0xFF;
+          d355[2] = 100;
+          id(can_bus).send_data(0x355, false, d355);
 
-            std::vector<uint8_t> d356(8, 0);
-            uint16_t v = (uint16_t)(voltage * 100);
-            int16_t i = (int16_t)(current * 10);
-            d356[0] = v & 0xFF;
-            d356[1] = (v >> 8) & 0xFF;
-            d356[2] = i & 0xFF;
-            d356[3] = (i >> 8) & 0xFF;
-            d356[4] = 25;
-            id(can_bus).send_data(0x356, false, d356);
-          }
+          std::vector<uint8_t> d356(8, 0);
+          uint16_t v = (uint16_t)(voltage * 100);
+          int16_t i = (int16_t)(current * 10);
+          d356[0] = v & 0xFF;
+          d356[1] = (v >> 8) & 0xFF;
+          d356[2] = i & 0xFF;
+          d356[3] = (i >> 8) & 0xFF;
+          d356[4] = 25;
+          id(can_bus).send_data(0x356, false, d356);
 
 web_server:
   port: 80
